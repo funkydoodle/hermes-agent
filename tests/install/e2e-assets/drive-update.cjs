@@ -56,8 +56,10 @@ async function shot(page, name) {
 }
 
 // Hard ceiling so a hung renderer can't wedge the CI job; the driver's own
-// step timeout is the real guard, this is belt-and-braces.
-const KILL_AFTER_MS = 15 * 60 * 1000
+// step timeout is the real guard, this is belt-and-braces. A caller that keeps
+// OLD alive longer (the bundled leg waits for NEW's download after OLD chats)
+// raises it with DRIVE_UPDATE_KILL_AFTER_MS.
+const KILL_AFTER_MS = Number(process.env.DRIVE_UPDATE_KILL_AFTER_MS) || 15 * 60 * 1000
 const killer = setTimeout(() => {
   console.error('[drive-update] global timeout — aborting')
   process.exit(1)

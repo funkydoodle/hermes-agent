@@ -140,6 +140,9 @@ try {
     # Keep Playwright's actual OLD window alive across chat and the native UIA
     # trigger. The NEW descriptor is not published until OLD chat has passed.
     $oldChatReady = Join-Path $Proof 'old-chat-ready.json'
+    # The driver must outlive the 6 min chat window, the 30 min NEW download wait and the
+    # update trigger, or it exits before Update is clicked and fails the leg.
+    $env:DRIVE_UPDATE_KILL_AFTER_MS = [string](50 * 60 * 1000)
     $oldDriver = Start-Process -FilePath $Node -ArgumentList @(
         ('"' + (Join-Path $Assets 'drive-update.cjs') + '"'), ('"' + $old.exe + '"'),
         ('"' + $Proof + '"'), $m.old.commit, '--native-handoff'
