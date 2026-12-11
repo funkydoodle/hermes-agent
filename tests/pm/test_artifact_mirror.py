@@ -142,6 +142,34 @@ def test_plain_http_npm_mirror_serves_pinned_bytes(tmp_path, monkeypatch, dl_ser
             assert source.dest.read_bytes() == body
 
 
+class _Dialed(Exception):
+    pass
+
+
+@pytest.mark.parametrize("config,refused", [
+    ("{}\n", False),
+    ("security:\n  require_https_downloads: true\n", True),
+    ("security: [\n", True),  # a broken security policy must not widen transport
+])
+def test_require_https_downloads_refuses_the_http_npm_mirror(tmp_path, monkeypatch, config, refused):
+    """security.require_https_downloads opts out of the http npm mirror: its pinned URL is refused before any dial."""
+    from hermes_cli.config import get_config_path
+    from pm.downloader import Download, Source
+
+    get_config_path().write_text(config, encoding="utf-8")
+    mirror = "http://127.0.0.2:9/"
+    source = Source(mirror + "tool.tgz", tmp_path / "t", "a" * 64, http_mirror=mirror)
+
+    def dial(*_args, **_kwargs):
+        raise _Dialed
+
+    monkeypatch.setattr(Download, "_probe", dial)
+    expected = (pytest.raises(ValueError, match=r"refusing non-https url: .*\(security.require_https_downloads is on\)")
+                if refused else pytest.raises(_Dialed))
+    with expected:
+        Download([source], partials_dir=tmp_path / "p").run()
+
+
 @pytest.mark.parametrize("source", ["lock row", "fallback"])
 def test_plain_http_is_only_for_the_users_npm_mirror(tmp_path, source):
     """A pinned lock row or archive on http stays refused: only the npmrc registry chose http."""
