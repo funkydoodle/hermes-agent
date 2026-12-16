@@ -118,8 +118,8 @@ describe('SelectionReply', () => {
 
     it('R replies and C copies while the toolbar is showing, and the buttons say so', async () => {
       await open('tile:abc')
-      expect(screen.getByText('R')).toBeTruthy()
-      expect(screen.getByText('C')).toBeTruthy()
+      expect(screen.getByText(/R$/, { selector: 'kbd' })).toBeTruthy()
+      expect(screen.getByText(/C$/, { selector: 'kbd' })).toBeTruthy()
 
       await press('c')
       expect(writeClipboard).toHaveBeenCalledWith('Jackson still')
@@ -127,6 +127,21 @@ describe('SelectionReply', () => {
       await press('R')
       expect(insertRefs).toHaveBeenCalledWith([{ kind: 'quote', value: `\`${encodeQuote('Jackson still')}\`` }], { target: 'tile:abc' })
       expect(screen.queryByRole('toolbar')).toBeNull()
+    })
+
+    it('Option+R and Option+C work with the cursor in a text field (the composer keeps focus)', async () => {
+      await open()
+      const field = screen.getByTestId('field')
+
+      field.focus()
+      select(screen.getByTestId('reply').firstChild!, 0, 13)
+      await release()
+      expect(window.document.activeElement).toBe(field)
+      await press('ç', { altKey: true, code: 'KeyC' }, field)
+      expect(writeClipboard).toHaveBeenCalledWith('Jackson still')
+
+      await press('®', { altKey: true, code: 'KeyR' }, field)
+      expect(insertRefs).toHaveBeenCalledTimes(1)
     })
 
     it('does nothing without a toolbar', async () => {
@@ -138,17 +153,17 @@ describe('SelectionReply', () => {
       expect(writeClipboard).not.toHaveBeenCalled()
     })
 
-    it('leaves modified keys alone (Cmd+C is the native copy)', async () => {
+    it('leaves Cmd and Ctrl alone (Cmd+C is the native copy) and other Option letters', async () => {
       await open()
       await press('c', { metaKey: true })
       await press('r', { ctrlKey: true })
-      await press('c', { altKey: true })
+      await press('x', { altKey: true, code: 'KeyX' })
 
       expect(insertRefs).not.toHaveBeenCalled()
       expect(writeClipboard).not.toHaveBeenCalled()
     })
 
-    it('never steals the letters while typing in a field', async () => {
+    it('never steals bare letters while typing in a field', async () => {
       await open()
       const field = screen.getByTestId('field')
 

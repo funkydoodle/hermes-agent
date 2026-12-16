@@ -15,6 +15,7 @@ const EDITABLE = 'input,textarea,[contenteditable="true"],[contenteditable=""]'
 const GAP = 10
 const EDGE = 8
 const FALLBACK_SIZE = { height: 44, width: 224 }
+const MOD = /Mac|iPhone|iPad/.test(window.navigator.platform) ? '⌥' : 'Alt+'
 const COPIED_MS = 900
 const FAILED_MS = 1600
 
@@ -410,26 +411,30 @@ export function SelectionReply({ target }: { target: string }) {
     }
   }
 
-  // R replies and C copies while the popup is up, unless the user is typing somewhere.
+  // While the toolbar is up: Option/Alt+R replies and Option/Alt+C copies, even with the cursor in the
+  // composer (it keeps focus while you read, so a bare letter there is just text). Bare R and C work too
+  // when focus is not in a text field.
   useEffect(() => {
     if (!placement) {
       return
     }
 
     const onKey = (event: KeyboardEvent) => {
-      const active = window.document.activeElement
-      const typing = (event.target as Element | null)?.closest?.(EDITABLE) || active?.closest(EDITABLE)
-
-      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || typing) {
+      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey) {
         return
       }
 
-      const key = event.key.toLowerCase()
+      const active = window.document.activeElement
+      const typing = (event.target as Element | null)?.closest?.(EDITABLE) || active?.closest(EDITABLE)
+      // `code`, not `key`: Option+C types "ç" on a Mac.
+      const letter = event.altKey ? event.code.replace('Key', '').toLowerCase() : event.key.toLowerCase()
 
-      if (key === 'r' || key === 'c') {
-        event.preventDefault()
-        key === 'r' ? reply() : void copy()
+      if ((typing && !event.altKey) || (letter !== 'r' && letter !== 'c')) {
+        return
       }
+
+      event.preventDefault()
+      letter === 'r' ? reply() : void copy()
     }
 
     document.addEventListener('keydown', onKey)
@@ -459,7 +464,7 @@ export function SelectionReply({ target }: { target: string }) {
       <button data-primary="" onClick={reply} type="button">
         <ReplyIcon />
         {t.composer.selectionReply}
-        <kbd aria-hidden>R</kbd>
+        <kbd aria-hidden>{MOD}R</kbd>
       </button>
       <span aria-hidden data-divider="" />
       <button onClick={() => void copy()} type="button">
@@ -469,7 +474,7 @@ export function SelectionReply({ target }: { target: string }) {
           : feedback === 'failed'
             ? t.composer.selectionCopyFailed
             : t.composer.selectionCopy}
-        {!feedback && <kbd aria-hidden>C</kbd>}
+        {!feedback && <kbd aria-hidden>{MOD}C</kbd>}
       </button>
     </div>,
     document.body
