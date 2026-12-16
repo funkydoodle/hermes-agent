@@ -117,13 +117,14 @@ export const REFERENCE_STYLES: Record<ReferenceKind, ReferenceStyle> = {
     label: 'Themes'
   },
   emoji: { codicon: 'smiley', paths: [], label: 'Emoji' },
+  // An opening quote mark (the usual Tabler quote turned half a turn so it opens the passage).
   // A highlighted passage replied to from the transcript (select-to-reply). Text-only: it never
   // appears in the `@` picker and is rewritten to a `> ` blockquote before a message is sent.
   quote: {
     codicon: 'comment',
     paths: [
-      'M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5',
-      'M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5'
+      'M14 13h4a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-6c0 -2.667 1.333 -4.333 4 -5',
+      'M5 13h4a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-6c0 -2.667 1.333 -4.333 4 -5'
     ],
     label: 'Quotes'
   },
