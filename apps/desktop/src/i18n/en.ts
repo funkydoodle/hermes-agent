@@ -3531,6 +3531,13 @@ export const en: Translations = {
 
   composer: {
     message: 'Message',
+    quoteRemove: 'Remove quote',
+    quoteReplyingTo: 'Replying to',
+    selectionActions: 'Selected text actions',
+    selectionCopied: 'Copied',
+    selectionCopy: 'Copy text',
+    selectionCopyFailed: 'Copy failed',
+    selectionReply: 'Reply',
     switchingProfile: profile => `Switching to ${profile}…`,
     switchingProfileSlow: 'Still connecting. Messages you send now will wait and go to this agent.',
     switchProfileFailed: profile => `Couldn’t switch to ${profile}`,
