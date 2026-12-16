@@ -104,6 +104,63 @@ describe('SelectionReply', () => {
     expect(screen.getByText('Copied')).toBeTruthy()
   })
 
+  describe('keyboard', () => {
+    const press = async (key: string, init: KeyboardEventInit = {}, on: EventTarget = window.document) =>
+      act(async () => {
+        on.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...init }))
+      })
+
+    const open = async (target = 'main') => {
+      render(<Surface target={target} />)
+      select(screen.getByTestId('reply').firstChild!, 0, 13)
+      await release()
+    }
+
+    it('R replies and C copies while the toolbar is showing, and the buttons say so', async () => {
+      await open('tile:abc')
+      expect(screen.getByText('R')).toBeTruthy()
+      expect(screen.getByText('C')).toBeTruthy()
+
+      await press('c')
+      expect(writeClipboard).toHaveBeenCalledWith('Jackson still')
+
+      await press('R')
+      expect(insertRefs).toHaveBeenCalledWith([{ kind: 'quote', value: `\`${encodeQuote('Jackson still')}\`` }], { target: 'tile:abc' })
+      expect(screen.queryByRole('toolbar')).toBeNull()
+    })
+
+    it('does nothing without a toolbar', async () => {
+      render(<Surface />)
+      await press('r')
+      await press('c')
+
+      expect(insertRefs).not.toHaveBeenCalled()
+      expect(writeClipboard).not.toHaveBeenCalled()
+    })
+
+    it('leaves modified keys alone (Cmd+C is the native copy)', async () => {
+      await open()
+      await press('c', { metaKey: true })
+      await press('r', { ctrlKey: true })
+      await press('c', { altKey: true })
+
+      expect(insertRefs).not.toHaveBeenCalled()
+      expect(writeClipboard).not.toHaveBeenCalled()
+    })
+
+    it('never steals the letters while typing in a field', async () => {
+      await open()
+      const field = screen.getByTestId('field')
+
+      field.focus()
+      await press('r', {}, field)
+      await press('c', {}, field)
+
+      expect(insertRefs).not.toHaveBeenCalled()
+      expect(writeClipboard).not.toHaveBeenCalled()
+    })
+  })
+
   it('ignores selections outside a message (a text field, page chrome)', async () => {
     render(<Surface />)
     const field = screen.getByTestId('field') as HTMLInputElement

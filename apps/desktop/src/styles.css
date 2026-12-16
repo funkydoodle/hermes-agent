@@ -1142,6 +1142,19 @@
   height: 0.9rem;
 }
 
+[data-slot='selection-reply'] kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--ui-stroke-secondary);
+  border-radius: 0.25rem;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  font-family: var(--dt-font-kbd, inherit);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
 [data-slot='selection-reply'] [data-divider] {
   width: 1px;
   height: 1.1rem;

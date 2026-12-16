@@ -410,6 +410,33 @@ export function SelectionReply({ target }: { target: string }) {
     }
   }
 
+  // R replies and C copies while the popup is up, unless the user is typing somewhere.
+  useEffect(() => {
+    if (!placement) {
+      return
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      const active = window.document.activeElement
+      const typing = (event.target as Element | null)?.closest?.(EDITABLE) || active?.closest(EDITABLE)
+
+      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || typing) {
+        return
+      }
+
+      const key = event.key.toLowerCase()
+
+      if (key === 'r' || key === 'c') {
+        event.preventDefault()
+        key === 'r' ? reply() : void copy()
+      }
+    }
+
+    document.addEventListener('keydown', onKey)
+
+    return () => document.removeEventListener('keydown', onKey)
+  })
+
   if (!placement) {
     return null
   }
@@ -432,6 +459,7 @@ export function SelectionReply({ target }: { target: string }) {
       <button data-primary="" onClick={reply} type="button">
         <ReplyIcon />
         {t.composer.selectionReply}
+        <kbd aria-hidden>R</kbd>
       </button>
       <span aria-hidden data-divider="" />
       <button onClick={() => void copy()} type="button">
@@ -441,6 +469,7 @@ export function SelectionReply({ target }: { target: string }) {
           : feedback === 'failed'
             ? t.composer.selectionCopyFailed
             : t.composer.selectionCopy}
+        {!feedback && <kbd aria-hidden>C</kbd>}
       </button>
     </div>,
     document.body
